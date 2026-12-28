@@ -1,0 +1,8 @@
+{
+  "name": "porto-gelado",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "python3 ferramentas/monta.py" },
+  "dependencies": { "@fontsource/saira-condensed": "*", "esbuild": "*", "three": "0.188.0" }
+}
