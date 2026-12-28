@@ -1,4 +1,4 @@
-"""Junta src/ e dados/ em um index.html só.  Uso: npm install && npm run build"""
+"""Junta src/ e dados/ em um livre.html, a versão com modelos próprios.  Uso: npm install && npm run build"""
 import json, gzip, base64, subprocess, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 subprocess.check_call(['npx', 'esbuild', 'src/jogo.js', '--bundle', '--minify', '--format=esm', '--target=es2022', '--outfile=b.js', '--log-level=error'], cwd=R)
@@ -12,5 +12,5 @@ fonte = ''.join('@font-face{font-family:Saira;font-weight:%s;font-display:block;
 h = (R / 'src/pagina.html').read_text().replace('@@FONTE@@', fonte)
 h = h.replace('@@DADOS@@', ''.join(f'<script id="{k}" type="t">{v}</script>' for k, v in dados.items()), 1)
 h = h.replace('@@JS@@', (R / 'b.js').read_text().replace('</script', '<\\/script'), 1)
-(R / 'index.html').write_text(h)
+(R / 'livre.html').write_text(h)
 print(round(len(h) / 1e6, 1), 'MB')

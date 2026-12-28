@@ -42,7 +42,9 @@ Funciona também com controle de videogame e com toque.
 * **Direção.** Cada eixo tem curva de aderência própria e um limite dividido entre tração, freio e curva. O peso passa de um eixo para o outro, as rodas acompanham o piso e o corpo balança sobre molas.
 * **Som.** Nenhum arquivo de áudio. O motor é sintetizado cilindro por cilindro, com ressonância de escape, e a trilha é gerada na hora.
 * **Imagem.** Sombras do sol, oclusão de ambiente, reflexo na pista molhada, exposição automática, raios de sol, desfoque de movimento e nitidez. Se o computador não acompanha, o jogo tira efeitos antes de baixar a resolução.
-* **Modelos.** Contêineres, guindastes, navios e cenário são gerados por código. Os carros vêm do [Rali das doze palavras](https://github.com/Samuelpedroso-dev/rali-doze-palavras).
+* **Modelos.** Os 12 carros e boa parte do porto são do pacote POLYGON Street Racer, da [Synty Studios](https://syntystore.com), usado sob licença. A pista, o relevo, a torcida, as placas e o céu são gerados por código.
+
+Os modelos da Synty fazem parte do jogo pronto e não podem ser extraídos nem reutilizados. Os arquivos originais do pacote não estão neste repositório.
 
 Usa [three.js](https://threejs.org) (MIT) e a fonte Saira Condensed (OFL).
 
@@ -52,3 +54,5 @@ Usa [three.js](https://threejs.org) (MIT) e a fonte Saira Condensed (OFL).
 npm install
 npm run build
 ```
+
+O comando gera `livre.html`, uma versão do jogo só com modelos próprios e os carros do [Rali das doze palavras](https://github.com/Samuelpedroso-dev/rali-doze-palavras), que são os dados da pasta `dados`.
