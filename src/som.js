@@ -19,7 +19,7 @@ export class Motor{constructor(cil,dist){this.cil=cil;this.g=A.createGain();this
  fim(){for(const q of this.v)for(const[s]of q)try{s.stop()}catch{}this.g.disconnect()}}
 const laco=(b,f,ty,q,dst=bus)=>{const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=b;s.loop=true;fl.type=ty;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(dst);s.start(0,Math.random()*1.5);return{s,fl,g}};
 let me,L={},riv=[];
-export function liga(cil){if(A){A.resume?.();return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;A=new K({latencyHint:'interactive'});mt=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;mt.connect(c);c.connect(A.destination);bus=A.createGain();bus.gain.value=.9;bus.connect(mt);mus=A.createGain();mus.connect(mt);
+export function liga(cil){if(A){A.resume?.();return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;try{A=new K({latencyHint:'interactive'})}catch{return}mt=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;mt.connect(c);c.connect(A.destination);bus=A.createGain();bus.gain.value=.9;bus.connect(mt);mus=A.createGain();mus.connect(mt);
  rev=A.createConvolver();rev.buffer=buf(1.5,(d,n)=>{for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.4)},2);const rg=A.createGain();rg.gain.value=.10;bus.connect(rev);rev.connect(rg);rg.connect(mt);
  ruB=buf(2.4,(d,n)=>{let b=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b=.985*b+.015*w;d[i]=w*.55+b*5}});
  // cantada de pneu: dente de serra tremido com ruído
