@@ -18,10 +18,15 @@ vec3 ceuT(vec3 d,float det){vec3 c=ceuG(d);float y=max(d.y,0.);
  vec3 nu=mix(uHor*.62+uZen*.28,uHor*.75+uGlow*.62+vec3(.16)*(1.-uNoite),lit);nu*=mix(1.,.52,smoothstep(.55,1.,uNuv));nu+=uGlow*pow(s,14.)*(1.-k)*1.1;
  return mix(c,nu,k*.94);}`;
 const FOG=`uniform vec3 uCam;uniform float uNev;
-vec3 nevoa(vec3 c,vec3 p){vec3 v=p-cameraPosition;float l=length(v);v/=l;float hb=exp(-max(p.y,0.)*.006);float a=1.-exp(-pow(l*.00034*uNev,1.25)*(.35+.65*hb));vec3 f=ceuG(normalize(vec3(v.x,max(v.y,.0)+.045,v.z)));return mix(c,f,a);}`;
+vec3 nevoa(vec3 c,vec3 p){vec3 v=p-cameraPosition;float l=length(v);v/=l;float hb=exp(-max(p.y,0.)*.006);float a=1.-exp(-pow(l*.00034*uNev,1.25)*(.35+.65*hb));
+#ifdef LEVE
+ float s=max(dot(v,uSol),0.),b=.5+.5*dot(normalize(v.xz+1e-4),normalize(uSol.xz+1e-4));s*=s;s*=s;return mix(c,mix(uHor,uZen,.14+max(v.y,0.)*2.)+uGlow*(b*b*b*.42+s*s*.38),a);
+#endif
+ vec3 f=ceuG(normalize(vec3(v.x,max(v.y,.0)+.045,v.z)));return mix(c,f,a);}`;
 export const FAROL=`uniform vec3 uFP,uFD;uniform float uFI;
-vec3 farol(vec3 p,vec3 n){vec3 d=p-uFP;float l=length(d);d/=l;float c=dot(d,uFD);return vec3(1.,.9,.72)*uFI*smoothstep(.80,.975,c)*max(dot(n,-d)*.85+.15,0.)*60./(7.+l*l*.16);}`;
+vec3 farol(vec3 p,vec3 n){if(uFI<.01)return vec3(0.);vec3 d=p-uFP;float l=length(d);d/=l;float c=dot(d,uFD);return vec3(1.,.9,.72)*uFI*smoothstep(.80,.975,c)*max(dot(n,-d)*.85+.15,0.)*60./(7.+l*l*.16);}`;
 export const ENVF=`uniform sampler2D uEnv;vec3 amb(vec3 r,float l){return textureLod(uEnv,vec2(atan(r.z,r.x)*.15915494+.5,asin(clamp(r.y,-1.,1.))*.31830989+.5),l).rgb;}`;
+let leveOn=0;export const leve=v=>{if(v===leveOn)return;leveOn=v;for(const m of lista){if(v)m.defines.LEVE=1;else delete m.defines.LEVE;m.needsUpdate=true}};
 const lista=[];export const MATS=lista;
 // remenda um material do three com névoa do céu, faróis, chuva e trechos próprios
 export function pinta(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u||{});
@@ -49,7 +54,7 @@ ${o.fn||''}`).replace('#include <lights_fragment_end>',`#include <lights_fragmen
  .replace('#include <opaque_fragment>',`{vec3 Nw=inverseTransformDirection(normal,viewMatrix),V=normalize(cameraPosition-vP);${o.fe||''}}
 #include <opaque_fragment>`).replace('#include <fog_fragment>',`gl_FragColor.rgb=nevoa(gl_FragColor.rgb,vP);${o.mask?'gl_FragColor.a=0.;':''}`);
  if(o.fs)f=o.fs(f);s.fragmentShader=f;if(o.vs)s.vertexShader=o.vs(s.vertexShader)};
- m.customProgramCacheKey=()=>o.chave||JSON.stringify([o.vh,o.vb,o.vw,o.fh,o.fa,o.fn,o.fl,o.fe,o.mask]);m.defines={...(m.defines||{})};
+ m.customProgramCacheKey=()=>o.chave||JSON.stringify([o.vh,o.vb,o.vw,o.fh,o.fa,o.fn,o.fl,o.fe,o.mask]);m.defines={...(m.defines||{})};if(leveOn)m.defines.LEVE=1;
  if(m.transparent&&!o.livre){m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor}lista.push(m);return m}
 // ───── hora do dia
 const K=[// altura do sol, zenite, horizonte, brilho, cor do sol, força, ambiente

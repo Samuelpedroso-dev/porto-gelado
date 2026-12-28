@@ -1,10 +1,11 @@
 import {T,Q,$,cl,mix,sm,damp,wrap,B,rgb,h2} from './base.js';
 import {hora,U,SOL} from './luz.js';
-import {mundo,etapas,soltos,porSolto,hal,ADD,uNeve,uPx} from './mundo.js';
+import {mundo,TEX,etapas,soltos,porSolto,hal,ADD,uNeve,uPx} from './mundo.js';
 import {chao,rel,em,bate,HW,LEN,NP,DS,P,TG,TR,CT,AREA,DOCA} from './pista.js';
-import {R,cena,cam,qualidade,tamanho,desenha,est,FX,NQ,gpu,Qk} from './tela.js';
+import {R,aquece,cena,cam,qualidade,tamanho,desenha,est,FX,NQ,gpu,Qk} from './tela.js';
 import {Carro,Rival,FICHA,LIV,LIVN,uFar,perfil} from './carro.js';
 import * as S from './som.js';
+import {FRACA,CARS} from './dados.js';
 const TESTE=Q.has('shot');
 const guarda=(k,v)=>{try{localStorage.setItem('pg.'+k,JSON.stringify(v))}catch{}},le=(k,d)=>{try{return JSON.parse(localStorage.getItem('pg.'+k))??d}catch{return d}};
 const cfg=Object.assign({carro:7,liv:2,modo:'corrida',clima:0,voltas:2,niv:1,q:-1,linha:1,musica:.45,geral:.85,auto:1},le('cfg',{})),rec=le('rec',{});const salva=()=>guarda('cfg',cfg);
@@ -131,10 +132,11 @@ $('#qs').innerHTML=NQ.map(n=>`<button>${n}</button>`).join('');document.querySel
 function muda(){S.vol.mudo^=1;S.volumes();aviso(S.vol.mudo?'Sem som':'Som ligado')}
 function fotos(){document.body.classList.toggle('limpo');}
 // ───── laço, com ajuste que tira efeito antes de tirar nitidez
-const qi=cfg.q>=0?cfg.q:matchMedia('(pointer:coarse)').matches?0:/Intel|UHD|Iris|HD Graphics|SwiftShader|llvmpipe|Mali|Adreno/i.test(gpu)?1:2;clima(cfg.clima);qualidade(Q.has('q')?+Q.get('q'):qi);
-const foco=new T.Vector3();let t0=0,ms=0,fc=0,sob=0;
+const qi=cfg.q>=0?cfg.q:matchMedia('(pointer:coarse)').matches||FRACA?0:2;clima(cfg.clima);qualidade(Q.has('q')?+Q.get('q'):qi);
+const foco=new T.Vector3();let t0=0,ms=0,fc=0,sob=0,gra=0;
 function quadro(dt){comando;passo(dt);if(!par){U.uT.value+=dt;andaP(dt)}camera(par?.0001:dt);linha();fI.value=W.v;flo.visible=W.c<.5&&!!FX.part;chu.visible=W.c>.5;fV.value.set(-eu.vx,0,-eu.vz).multiplyScalar(.5);const C=Math.cos(eu.h),S_=Math.sin(eu.h);U.uFP.value.set(eu.x+C*(eu.fr-.1),eu.y+.72,eu.z+S_*(eu.fr-.1));U.uFD.value.set(C,-.05,S_).normalize();foco.set(eu.x+Math.cos(ch)*(tela==='menu'?0:Qk().raio*.52),eu.y,eu.z+Math.sin(ch)*(tela==='menu'?0:Qk().raio*.52));desenha(foco,Math.max(dt,.004),{y:0});if(tela!=='menu')painel(dt);cam.getWorldDirection(v1);S.quadro(eu,{para:par||tela==='menu',cam:camM,neve:sm(6.5,8.8,Math.abs(eu.l||0))+W.v*.5,cp:cam.position,cf:v1,riv})}
-function laco(t){requestAnimationFrame(laco);const raw=t-t0;t0=t;quadro(cl(raw/1000,.001,.05));if(document.visibilityState==='visible'&&raw<300){ms+=raw;if(++fc>=80){const a=ms/fc;ms=fc=0;if(cfg.auto){if(a>23){sob=0;if(est.q>0){qualidade(est.q-1)}else if(est.esc>.72){est.esc=Math.max(.72,est.esc*.92);tamanho()}}else if(a<12&&est.q<2&&++sob>4&&!cfg.cai){sob=0;qualidade(est.q+1);cfg.cai=1}}}}}
+function laco(t){requestAnimationFrame(laco);const raw=t-t0;t0=t;quadro(cl(raw/1000,.001,.05));if(t<gra){ms=fc=0}else if(document.visibilityState==='visible'&&raw<300){ms+=raw;if(++fc>=80||ms>1600&&fc>7){gra=t+700;const a=ms/fc;ms=fc=0;if(cfg.auto){if(a>23){sob=0;if(est.q>0){qualidade(est.q-1)}else if(est.esc>.6){est.esc=Math.max(.6,est.esc*(a>32?.84:.92));tamanho()}}else if(a<12&&est.q<2&&++sob>4&&!cfg.cai){sob=0;qualidade(est.q+1);cfg.cai=1}}}}}
+if(!TESTE||Q.has('aq')){carga('Aquecendo os pneus');const x=new T.Group(),cs=CARS.map((_,i)=>new Carro(x,i,FICHA[i].liv,{k:i}));for(const c of cs){c.lo.visible=true}await aquece(Object.values(TEX),x,()=>new Promise(r=>setTimeout(r,0)))}
 menu();$('#ld').classList.add('off');setTimeout(()=>$('#ld').remove(),900);
 window.__g={eu,get riv(){return riv},cfg,quadro,passo,camera,larga,menu,pinta,clima,qualidade,est,FX,rel,em,AC,soltos,S,K,get tela(){return tela},get crono(){return crono},get melhor(){return melhor},get volN(){return volN},get pts(){return pts},cam_(v){camM=v},gira(a,b){ox=a;oy=b;ot=99},set robo(v){robEu=v},get ini(){return ini},LEN,Carro,Rival,cena,pausa,classif,FICHA,pronto:1};
 if(!TESTE)requestAnimationFrame(laco);
